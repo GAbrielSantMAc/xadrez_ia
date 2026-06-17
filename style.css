@@ -1,0 +1,66 @@
+/* Reset básico e centralização na tela */
+body {
+    background-color: #1a1a1a;
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.interface {
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 5px;
+    font-size: 24px;
+}
+
+#status {
+    margin-bottom: 20px;
+    font-weight: bold;
+    color: #4caf50;
+}
+
+/* O Tabuleiro usando CSS Grid */
+#tabuleiro {
+    display: grid;
+    grid-template-columns: repeat(8, 60px);
+    grid-template-rows: repeat(8, 60px);
+    border: 4px solid #333;
+    border-radius: 4px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* Configuração de cada quadradinho */
+.casa {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    cursor: pointer;
+    position: relative;
+    user-select: none; /* Impede o usuário de selecionar o texto da peça */
+}
+
+/* Cores das Casas alternadas */
+.clara { background-color: #f0d9b5; color: #b58863; }
+.escura { background-color: #b58863; color: #f0d9b5; }
+
+/* Efeito visual quando o jogador clica na peça */
+.selecionada {
+    background-color: #7b9c52 !important;
+}
+
+/* Indicador de movimento válido (bolinha cinza) */
+.movimento-possivel::after {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 50%;
+    position: absolute;
+}
