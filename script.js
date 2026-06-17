@@ -25,7 +25,7 @@ function renderizarTabuleiro() {
     elementoTabuleiro.innerHTML = ''; // Limpa o HTML antigo antes de redesenhar
 
     for (let linha = 0; linha < 8; linha++) {
-        for (let coluna = 0; column < 8; coluna++) {
+        for (let coluna = 0; coluna < 8; coluna++) {
             const casa = document.createElement('div');
             casa.classList.add('casa');
 
@@ -42,7 +42,7 @@ function renderizarTabuleiro() {
                 casa.innerText = unicodePecas[peca];
             }
 
-            // Salva as coordenadas direto no HTML (fundamental para os cliques)
+            // Salva as coordenadas direto no HTML
             casa.dataset.linha = linha;
             casa.dataset.coluna = coluna;
 
@@ -54,12 +54,66 @@ function renderizarTabuleiro() {
     }
 }
 
-// Função temporária de clique (apenas para ver se o código está respondendo)
+// Controla as seleções e movimentos básicos no clique
 function gerenciarClique(evento) {
-    const l = evento.currentTarget.dataset.linha;
-    const c = evento.currentTarget.dataset.coluna;
-    console.log(`Você clicou na linha ${l}, coluna ${c}`);
+    const casaElemento = evento.currentTarget;
+    const l = parseInt(casaElemento.dataset.linha);
+    const c = parseInt(casaElemento.dataset.coluna);
+    const pecaClicada = tabuleiro[l][c];
+
+    // Se nenhuma peça estava selecionada antes
+    if (casaSelecionada === null) {
+        // Verifica se clicou em uma peça sua (Brancas são Maiúsculas)
+        if (pecaClicada && pecaClicada === pecaClicada.toUpperCase() && turno === 'BRANCAS') {
+            casaSelecionada = { linha: l, coluna: c };
+            renderizarTabuleiro(); // Limpa seleções anteriores
+            document.querySelector(`[data-linha='${l}'][data-coluna='${c}']`).classList.add('selecionada');
+        }
+    } else {
+        // Se já tinha uma peça selecionada, realiza o movimento livre por enquanto
+        const lAntiga = casaSelecionada.linha;
+        const cAntiga = casaSelecionada.coluna;
+
+        // Executa o movimento na memória
+        tabuleiro[l][c] = tabuleiro[lAntiga][cAntiga];
+        tabuleiro[lAntiga][cAntiga] = null;
+
+        // Reseta a seleção e redesenha a tela
+        casaSelecionada = null;
+        renderizarTabuleiro();
+
+        // Passa o turno e simula a IA respondendo
+        turno = 'PRETAS';
+        document.getElementById('status').innerText = "IA pensando...";
+        setTimeout(jogadaDaIA, 600);
+    }
 }
 
-// Executa a função assim que a página carrega
+// Inteligência Artificial Simples (Movimenta blocos pretos à frente)
+function jogadaDaIA() {
+    let jogadaFeita = false;
+
+    for (let l = 0; l < 8; l++) {
+        for (let c = 0; c < 8; c++) {
+            const peca = tabuleiro[l][c];
+            // Se for uma peça preta (minúscula)
+            if (peca && peca === peca.toLowerCase()) {
+                // Tenta avançar uma linha para baixo se estiver limpo
+                if (l + 1 < 8 && tabuleiro[l + 1][c] === null) {
+                    tabuleiro[l + 1][c] = peca;
+                    tabuleiro[l][c] = null;
+                    jogadaFeita = true;
+                    break;
+                }
+            }
+        }
+        if (jogadaFeita) break;
+    }
+
+    turno = 'BRANCAS';
+    document.getElementById('status').innerText = "Turno: Brancas (Você)";
+    renderizarTabuleiro();
+}
+
+// Inicializa o jogo pela primeira vez
 renderizarTabuleiro();
